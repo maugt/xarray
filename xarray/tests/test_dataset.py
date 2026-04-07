@@ -2117,6 +2117,18 @@ class TestDataset:
         with raises_regex(ValueError, 'contain all variables in original'):
             orig.copy(data={'var1': new_var1})
 
+    def test_copy_preserves_unicode_index_dtype(self):
+        # Regression test: copy must not cast unicode dimension coords to object
+        import copy
+        ds = xr.Dataset(
+            coords={'x': ['foo'], 'y': ('x', ['bar'])},
+            data_vars={'z': ('x', ['baz'])})
+        assert ds.coords['x'].dtype.kind == 'U'
+        assert ds.copy(deep=True).coords['x'].dtype == ds.coords['x'].dtype
+        assert ds.copy(deep=False).coords['x'].dtype == ds.coords['x'].dtype
+        assert copy.deepcopy(ds).coords['x'].dtype == ds.coords['x'].dtype
+        assert copy.copy(ds).coords['x'].dtype == ds.coords['x'].dtype
+
     def test_rename(self):
         data = create_test_data()
         newnames = {'var1': 'renamed_var1', 'dim2': 'renamed_dim2'}

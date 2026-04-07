@@ -3480,6 +3480,13 @@ class TestDataArray:
 
         assert_identical(da['a'], expected_orig)
 
+    def test_copy_preserves_unicode_index_dtype(self):
+        # Regression test: copy must not cast unicode dimension coords to object
+        da = xr.DataArray(['baz'], coords={'x': ['foo']}, dims=['x'])
+        assert da.coords['x'].dtype.kind == 'U'
+        assert da.copy(deep=True).coords['x'].dtype == da.coords['x'].dtype
+        assert da.copy(deep=False).coords['x'].dtype == da.coords['x'].dtype
+
     def test_real_and_imag(self):
         array = DataArray(1 + 2j)
         assert_identical(array.real, DataArray(1))

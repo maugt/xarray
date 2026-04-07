@@ -1897,6 +1897,13 @@ class TestIndexVariable(VariableSubclassobjects):
         v = IndexVariable('t', t)
         assert v[0].data == t[0]
 
+    def test_copy_preserves_unicode_dtype(self):
+        # Regression test: copy must not cast unicode dtype to object
+        v = IndexVariable('x', ['foo', 'bar', 'baz'])
+        assert v.dtype.kind == 'U'
+        assert v.copy(deep=True).dtype == v.dtype
+        assert v.copy(deep=False).dtype == v.dtype
+
     # These tests make use of multi-dimensional variables, which are not valid
     # IndexVariable objects:
     @pytest.mark.xfail

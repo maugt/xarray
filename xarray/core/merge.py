@@ -809,6 +809,12 @@ def dataset_merge_method(
     # method due for backwards compatibility
     # TODO: consider deprecating it?
 
+    # DataArray doesn't support .items(); convert to Dataset first
+    from .dataarray import DataArray
+
+    if isinstance(other, DataArray):
+        other = other.to_dataset()
+
     if isinstance(overwrite_vars, Iterable) and not isinstance(overwrite_vars, str):
         overwrite_vars = set(overwrite_vars)
     else:

@@ -20,6 +20,7 @@ from xarray import (
     align,
     backends,
     broadcast,
+    merge,
     open_dataset,
     set_options,
 )
@@ -3307,6 +3308,14 @@ class TestDataset:
         # raise an Error when any level name is used as dimension GH:2299
         with pytest.raises(ValueError):
             data["y"] = ("level_1", [0, 1])
+
+    def test_merge_dataarray(self):
+        # regression test for GH3677
+        ds = Dataset({"a": 0})
+        da = DataArray(1, name="b")
+        expected = merge([ds, da])
+        actual = ds.merge(da)
+        assert_identical(expected, actual)
 
     def test_merge_multiindex_level(self):
         data = create_test_multiindex()

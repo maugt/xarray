@@ -2069,6 +2069,15 @@ class TestDataset:
 
             assert data.attrs['Test'] is not copied.attrs['Test']
 
+        # Regression: deep copy must not cast unicode coord dtype to object
+        ds_str = xr.Dataset(coords={'x': ['foo'], 'y': ('x', ['bar'])},
+                            data_vars={'z': ('x', ['baz'])})
+        for copied in [ds_str.copy(deep=True), deepcopy(ds_str)]:
+            assert copied.coords['x'].dtype == ds_str.coords['x'].dtype
+            assert copied.coords['y'].dtype == ds_str.coords['y'].dtype
+        for copied in [ds_str.copy(deep=False), copy(ds_str)]:
+            assert copied.coords['x'].dtype == ds_str.coords['x'].dtype
+
     def test_copy_with_data(self):
         orig = create_test_data()
         new_data = {k: np.random.randn(*v.shape)

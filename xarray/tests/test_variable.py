@@ -502,6 +502,18 @@ class VariableSubclassobjects:
             assert isinstance(w.to_index(), pd.MultiIndex)
             assert_array_equal(v._data.array, w._data.array)
 
+    def test_copy_index_dtype_preserved(self):
+        """deep copy must not cast unicode IndexVariable to object dtype."""
+        for strings in [['foo', 'bar'], ['a']]:
+            v = IndexVariable('x', strings)
+            assert v.dtype.kind == 'U', "precondition: dtype should be unicode"
+            for deep in [True, False]:
+                w = v.copy(deep=deep)
+                assert w.dtype == v.dtype, (
+                    "copy(deep={}) changed dtype from {} to {}".format(
+                        deep, v.dtype, w.dtype))
+                assert isinstance(w._data, PandasIndexAdapter)
+
     def test_copy_with_data(self):
         orig = Variable(('x', 'y'), [[1.5, 2.0], [3.1, 4.3]], {'foo': 'bar'})
         new_data = np.array([[2.5, 5.0], [7.1, 43]])

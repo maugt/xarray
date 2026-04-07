@@ -2069,6 +2069,16 @@ class TestDataset:
 
             assert data.attrs['Test'] is not copied.attrs['Test']
 
+    def test_copy_preserves_unicode_index_dtype(self):
+        # Regression test for GH-3095: deep copy was casting unicode indices to object
+        ds = xr.Dataset(
+            coords={'x': ['foo'], 'y': ('x', ['bar'])},
+            data_vars={'z': ('x', ['baz'])})
+        assert ds['x'].dtype == np.dtype('<U3')
+        for copied in [ds.copy(deep=True), deepcopy(ds)]:
+            assert copied['x'].dtype == np.dtype('<U3'), \
+                "deep copy should preserve unicode index dtype"
+
     def test_copy_with_data(self):
         orig = create_test_data()
         new_data = {k: np.random.randn(*v.shape)

@@ -253,3 +253,18 @@ class TestMergeMethod:
         with pytest.raises(xr.MergeError):
             ds3 = xr.Dataset({"a": ("y", [2, 3]), "y": [1, 2]})
             ds1.merge(ds3, compat="no_conflicts")
+
+    def test_merge_dataset_with_dataarray(self):
+        # Test that merging a Dataset with a DataArray works
+        # (previously raised AttributeError: 'DataArray' object has no attribute 'items')
+        ds = xr.Dataset({"a": 0})
+        da = xr.DataArray(1, name="b")
+
+        # These should be equivalent
+        expected = xr.merge([ds, da])
+        actual = ds.merge(da)
+        assert expected.identical(actual)
+
+        # Also test the reverse order
+        actual_rev = da.to_dataset().merge(ds)
+        assert expected.identical(actual_rev)

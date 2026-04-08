@@ -387,6 +387,9 @@ def coerce_pandas_values(objects: Iterable["CoercibleMapping"]) -> List["Dataset
     for obj in objects:
         if isinstance(obj, Dataset):
             variables: "DatasetLike" = obj
+        elif isinstance(obj, DataArray):
+            # Convert DataArray to Dataset
+            variables = obj.to_dataset()
         else:
             variables = {}
             if isinstance(obj, PANDAS_TYPES):
@@ -805,9 +808,15 @@ def dataset_merge_method(
 ) -> _MergeResult:
     """Guts of the Dataset.merge method.
     """
+    from .dataarray import DataArray
+
     # we are locked into supporting overwrite_vars for the Dataset.merge
     # method due for backwards compatibility
     # TODO: consider deprecating it?
+
+    # Convert DataArray to Dataset
+    if isinstance(other, DataArray):
+        other = other.to_dataset()
 
     if isinstance(overwrite_vars, Iterable) and not isinstance(overwrite_vars, str):
         overwrite_vars = set(overwrite_vars)

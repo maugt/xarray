@@ -1897,6 +1897,18 @@ class TestIndexVariable(VariableSubclassobjects):
         v = IndexVariable('t', t)
         assert v[0].data == t[0]
 
+    def test_copy_index_dtype_preserved(self):
+        """deep copy must not cast unicode IndexVariable to object dtype."""
+        for strings in [['foo', 'bar'], ['a']]:
+            v = IndexVariable('x', strings)
+            assert v.dtype.kind == 'U', "precondition: dtype should be unicode"
+            for deep in [True, False]:
+                w = v.copy(deep=deep)
+                assert w.dtype == v.dtype, (
+                    f"copy(deep={deep}) changed dtype from {v.dtype} to {w.dtype}"
+                )
+                assert isinstance(w._data, PandasIndexAdapter)
+
     # These tests make use of multi-dimensional variables, which are not valid
     # IndexVariable objects:
     @pytest.mark.xfail

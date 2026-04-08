@@ -3480,6 +3480,15 @@ class TestDataArray:
 
         assert_identical(da['a'], expected_orig)
 
+    def test_copy_unicode_coord_dtype_preserved(self):
+        """unicode coord dtype must be preserved after copy."""
+        da = xr.DataArray([1], dims=['x'], coords={'x': ['foo']})
+        for deep in [True, False]:
+            copied = da.copy(deep=deep)
+            assert copied.coords['x'].dtype == da.coords['x'].dtype, (
+                f"copy(deep={deep}) changed coord dtype"
+            )
+
     def test_real_and_imag(self):
         array = DataArray(1 + 2j)
         assert_identical(array.real, DataArray(1))

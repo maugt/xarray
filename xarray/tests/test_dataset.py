@@ -2117,6 +2117,56 @@ class TestDataset:
         with raises_regex(ValueError, 'contain all variables in original'):
             orig.copy(data={'var1': new_var1})
 
+    def test_copy_unicode_dtype(self):
+        # GH issue: copy(deep=True) casts unicode indices to object
+        # Regression test for xarray >= 0.12.2
+        ds = xr.Dataset(
+            coords={'x': ['foo'], 'y': ('x', ['bar'])},
+            data_vars={'z': ('x', ['baz'])})
+
+        original_dtype = ds.coords['x'].dtype
+
+        # Test Dataset.copy()
+        ds_shallow = ds.copy()
+        assert_identical(ds, ds_shallow)
+        assert ds.coords['x'].dtype == original_dtype
+
+        # Test Dataset.copy(deep=True)
+        ds_deep = ds.copy(deep=True)
+        assert_identical(ds, ds_deep)
+        assert ds_deep.coords['x'].dtype == original_dtype
+
+        # Test copy.copy() for Dataset
+        ds_copy_shallow = copy(ds)
+        assert_identical(ds, ds_copy_shallow)
+        assert ds_copy_shallow.coords['x'].dtype == original_dtype
+
+        # Test copy.deepcopy() for Dataset
+        ds_copy_deep = deepcopy(ds)
+        assert_identical(ds, ds_copy_deep)
+        assert ds_copy_deep.coords['x'].dtype == original_dtype
+
+        # Test DataArray.copy()
+        da = ds.z
+        da_shallow = da.copy()
+        assert_identical(da, da_shallow)
+        assert da_shallow.coords['x'].dtype == original_dtype
+
+        # Test DataArray.copy(deep=True)
+        da_deep = da.copy(deep=True)
+        assert_identical(da, da_deep)
+        assert da_deep.coords['x'].dtype == original_dtype
+
+        # Test copy.copy() for DataArray
+        da_copy_shallow = copy(da)
+        assert_identical(da, da_copy_shallow)
+        assert da_copy_shallow.coords['x'].dtype == original_dtype
+
+        # Test copy.deepcopy() for DataArray
+        da_copy_deep = deepcopy(da)
+        assert_identical(da, da_copy_deep)
+        assert da_copy_deep.coords['x'].dtype == original_dtype
+
     def test_rename(self):
         data = create_test_data()
         newnames = {'var1': 'renamed_var1', 'dim2': 'renamed_dim2'}

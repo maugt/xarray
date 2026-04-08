@@ -3317,6 +3317,31 @@ class TestDataset:
         with pytest.raises(ValueError):
             data.merge(other)
 
+    def test_merge_dataarray(self):
+        # Test that Dataset.merge() accepts DataArray arguments
+        ds = Dataset({"a": 0})
+        da = DataArray(1, name="b")
+
+        # Test merging with a named DataArray
+        expected = xr.merge([ds, da])
+        result = ds.merge(da)
+        assert_identical(result, expected)
+
+        # Test with higher dimensional data
+        ds2 = Dataset({"a": ("x", [1, 2])}, coords={"x": [0, 1]})
+        da2 = DataArray([10, 20], dims="x", coords={"x": [0, 1]}, name="b")
+        expected2 = xr.merge([ds2, da2])
+        result2 = ds2.merge(da2)
+        assert_identical(result2, expected2)
+
+    def test_merge_dataarray_unnamed(self):
+        # Test that merging an unnamed DataArray raises an informative error
+        ds = Dataset({"a": 0})
+        da = DataArray(1)  # unnamed
+
+        with raises_regex(ValueError, "without providing an explicit name"):
+            ds.merge(da)
+
     def test_setitem_original_non_unique_index(self):
         # regression test for GH943
         original = Dataset({"data": ("x", np.arange(5))}, coords={"x": [0, 1, 2, 0, 1]})

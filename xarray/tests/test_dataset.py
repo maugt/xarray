@@ -2117,6 +2117,25 @@ class TestDataset:
         with raises_regex(ValueError, 'contain all variables in original'):
             orig.copy(data={'var1': new_var1})
 
+    def test_copy_unicode_index_dtype(self):
+        # Regression test: copy should preserve unicode dtype in dimension coords
+        ds = Dataset(
+            coords={'x': ['foo', 'bar']},
+            data_vars={'y': (('x',), [1, 2])})
+        assert ds.coords['x'].dtype == np.dtype('<U3')
+
+        # Test deep copy
+        ds_copy_deep = ds.copy(deep=True)
+        assert ds_copy_deep.coords['x'].dtype == np.dtype('<U3')
+
+        # Test shallow copy
+        ds_copy_shallow = ds.copy(deep=False)
+        assert ds_copy_shallow.coords['x'].dtype == np.dtype('<U3')
+
+        # Test copy.deepcopy and copy.copy
+        assert deepcopy(ds).coords['x'].dtype == np.dtype('<U3')
+        assert copy(ds).coords['x'].dtype == np.dtype('<U3')
+
     def test_rename(self):
         data = create_test_data()
         newnames = {'var1': 'renamed_var1', 'dim2': 'renamed_dim2'}

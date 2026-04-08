@@ -3480,6 +3480,26 @@ class TestDataArray:
 
         assert_identical(da['a'], expected_orig)
 
+    def test_copy_unicode_index_dtype(self):
+        # Regression test: copy should preserve unicode dtype in dimension coords
+        da = DataArray(
+            np.ones(2),
+            coords={'x': ['foo', 'bar']},
+            dims=['x'])
+        assert da.coords['x'].dtype == np.dtype('<U3')
+
+        # Test deep copy
+        da_copy_deep = da.copy(deep=True)
+        assert da_copy_deep.coords['x'].dtype == np.dtype('<U3')
+
+        # Test shallow copy
+        da_copy_shallow = da.copy(deep=False)
+        assert da_copy_shallow.coords['x'].dtype == np.dtype('<U3')
+
+        # Test copy.deepcopy and copy.copy
+        assert deepcopy(da).coords['x'].dtype == np.dtype('<U3')
+        assert copy(da).coords['x'].dtype == np.dtype('<U3')
+
     def test_real_and_imag(self):
         array = DataArray(1 + 2j)
         assert_identical(array.real, DataArray(1))

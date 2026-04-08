@@ -1897,6 +1897,38 @@ class TestIndexVariable(VariableSubclassobjects):
         v = IndexVariable('t', t)
         assert v[0].data == t[0]
 
+    def test_copy_unicode_dtype_deep(self):
+        # Regression test: copy(deep=True) should preserve unicode dtype
+        data = np.array(['foo', 'bar'], dtype='<U3')
+        v = IndexVariable('x', data)
+        assert v.dtype == np.dtype('<U3')
+        v_copy = v.copy(deep=True)
+        assert v_copy.dtype == np.dtype('<U3')
+
+    def test_copy_unicode_dtype_shallow(self):
+        # Regression test: copy(deep=False) should preserve unicode dtype
+        data = np.array(['foo', 'bar'], dtype='<U3')
+        v = IndexVariable('x', data)
+        assert v.dtype == np.dtype('<U3')
+        v_copy = v.copy(deep=False)
+        assert v_copy.dtype == np.dtype('<U3')
+
+    def test_copy_unicode_dtype_copy_module_deep(self):
+        # Regression test: copy.deepcopy should preserve unicode dtype
+        data = np.array(['foo', 'bar'], dtype='<U3')
+        v = IndexVariable('x', data)
+        assert v.dtype == np.dtype('<U3')
+        v_copy = deepcopy(v)
+        assert v_copy.dtype == np.dtype('<U3')
+
+    def test_copy_unicode_dtype_copy_module_shallow(self):
+        # Regression test: copy.copy should preserve unicode dtype
+        data = np.array(['foo', 'bar'], dtype='<U3')
+        v = IndexVariable('x', data)
+        assert v.dtype == np.dtype('<U3')
+        v_copy = copy(v)
+        assert v_copy.dtype == np.dtype('<U3')
+
     # These tests make use of multi-dimensional variables, which are not valid
     # IndexVariable objects:
     @pytest.mark.xfail

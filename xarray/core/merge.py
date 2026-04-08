@@ -809,6 +809,10 @@ def dataset_merge_method(
     # method due for backwards compatibility
     # TODO: consider deprecating it?
 
+    from .dataarray import DataArray
+
+    other = other.to_dataset() if isinstance(other, DataArray) else other
+
     if isinstance(overwrite_vars, Iterable) and not isinstance(overwrite_vars, str):
         overwrite_vars = set(overwrite_vars)
     else:
